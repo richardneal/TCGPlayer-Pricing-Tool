@@ -39,9 +39,11 @@ That will reprice all products provided from the input CSV (without modifying it
 Each repriced product that you have in stock is logged with its old price, its new price and the percent change between
 them, and the total value of your inventory is printed before and after repricing so you can see the overall effect at a glance.
 
-Every reprice is applied by default, however large. If you would rather look over the big swings yourself before they reach
-your listings, `--max-change <percent>` reports and skips any reprice that would move a price by more than that, so one bad
-day of TCGPlayer data cannot rewrite your whole inventory unattended. `--max-change 50` is a reasonable starting point.
+Any reprice that would move a price by more than 50% is reported and skipped rather than applied, so one bad day of
+TCGPlayer data cannot rewrite your whole inventory unattended. A single listing at $9,105 for a card that sells for $100 is
+enough to do it otherwise. Look over what was held back and reprice those by hand where the change is real; they are
+reported again on every run until you do. `--max-change <percent>` sets a different limit, and `--no-max-change` applies
+every reprice, however large.
 
 A few other options are worth knowing:
 - `--markup <multiplier>` changes the 1.1 in rule 2, so `--markup 1.25` prices those products at 1.25 x TCG Low + Shipping.
@@ -49,7 +51,7 @@ A few other options are worth knowing:
   They are always repriced, so their price is current when you restock, but they are left out of the log by default because
   they tend to outnumber the ones you actually have.
 - `--min-change <dollars>` stops `--max-change` from holding back trivial amounts: a card going from $1.98 to $2.99 is over
-  any sane percentage while being a dollar. It defaults to 5, and only matters when `--max-change` is in use.
+  any sane percentage while being a dollar. It defaults to 5, and does nothing with `--no-max-change`.
 - `-o/--output <file>` writes the repriced CSV somewhere other than next to the input, which is worth using with `--latest`
   so you do not leave output CSVs in your downloads folder.
 

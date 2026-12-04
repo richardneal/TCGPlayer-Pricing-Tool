@@ -45,7 +45,7 @@ def default_output_filename(input_filename: str) -> str:
     return f'{root}{OUTPUT_SUFFIX}{extension}'
 
 
-def main():
+def build_parser():
     parser = base_parser('Reprice a TCGPlayer pricing export.')
     parser.add_argument('-o', '--output', metavar='CSV_FILE',
                         help='where to write the repriced CSV (default: <input>_OUTPUT.csv)')
@@ -53,14 +53,21 @@ def main():
                         help='also report reprices of products you have none of')
     parser.add_argument('--markup', type=decimal_argument, default=MARKUP,
                         help=f'what to multiply TCG Low + Shipping by (default: {MARKUP})')
-    parser.add_argument('--max-change', type=decimal_argument, default=MAX_PRICE_CHANGE, metavar='PERCENT',
-                        help='report and skip reprices that move a price by more than this percent '
-                             '(default: no limit, every reprice is applied)')
+    limit = parser.add_mutually_exclusive_group()
+    limit.add_argument('--max-change', type=decimal_argument, default=MAX_PRICE_CHANGE, metavar='PERCENT',
+                       help=f'report and skip reprices that move a price by more than this percent '
+                            f'(default: {MAX_PRICE_CHANGE})')
+    limit.add_argument('--no-max-change', dest='max_change', action='store_const', const=None,
+                       help='apply every reprice, however large')
     parser.add_argument('--min-change', type=decimal_argument, default=MIN_PRICE_CHANGE_TO_SKIP,
                         metavar='DOLLARS',
                         help=f'only apply --max-change to changes of at least this many dollars '
                              f'(default: {MIN_PRICE_CHANGE_TO_SKIP})')
-    arguments = parse_arguments(parser)
+    return parser
+
+
+def main():
+    arguments = parse_arguments(build_parser())
 
     products_list = input_csv(arguments.csv_file)
 

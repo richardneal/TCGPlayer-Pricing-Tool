@@ -11,11 +11,12 @@ from Enums.Headers import Headers
 from Enums.Price import Price, SYP_DEFAULT_PRICE, round_up_to_99_cents
 from Enums.Rarity import Rarity
 
-# Off by default: every reprice is applied, however large. Set a percentage here
-# (50 is a reasonable starting point) or pass --max-change to have reprices over
-# that size reported and skipped instead, so that one bad day of TCGPlayer data
-# cannot rewrite a whole inventory unattended.
-MAX_PRICE_CHANGE: Decimal | None = None
+# Reprices that move a price by more than this percent are reported and skipped,
+# so that one bad day of TCGPlayer data cannot rewrite a whole inventory
+# unattended: a single listing at $9,105 for a card that sells for $100 would
+# otherwise be marked up and copied straight into the output. Pass --max-change
+# to use another limit, or --no-max-change (None here) to apply every reprice.
+MAX_PRICE_CHANGE: Decimal | None = Decimal('50')
 
 # When a limit is in force, it only applies once there is real money in it. A
 # cheap card going from $1.98 to $2.99 is over any sane percentage while being a

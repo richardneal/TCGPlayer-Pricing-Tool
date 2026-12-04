@@ -4,19 +4,40 @@
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
 
+import contextlib
+import io
 import os
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 from CLI import OUTPUT_SUFFIX, latest_export
-from reprice_csv import default_output_filename
+from reprice_csv import build_parser, default_output_filename
 
 
 class DefaultOutputFilenameTest(unittest.TestCase):
     def test_appends_the_suffix_before_the_extension(self):
         self.assertEqual(default_output_filename('TCG.csv'), f'TCG{OUTPUT_SUFFIX}.csv')
         self.assertEqual(default_output_filename('/tmp/a/b.csv'), f'/tmp/a/b{OUTPUT_SUFFIX}.csv')
+
+
+class MaxChangeOptionTest(unittest.TestCase):
+    def max_change(self, *arguments: str) -> Decimal | None:
+        return build_parser().parse_args(['TCG.csv', *arguments]).max_change
+
+    def test_defaults_to_50_percent(self):
+        self.assertEqual(self.max_change(), Decimal('50'))
+
+    def test_takes_another_limit(self):
+        self.assertEqual(self.max_change('--max-change', '25'), Decimal('25'))
+
+    def test_can_be_turned_off(self):
+        self.assertIsNone(self.max_change('--no-max-change'))
+
+    def test_cannot_be_both_set_and_turned_off(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            self.max_change('--max-change', '25', '--no-max-change')
 
 
 class LatestExportTest(unittest.TestCase):

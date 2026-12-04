@@ -95,9 +95,17 @@ class RepriceTest(unittest.TestCase):
 
 
 class RepriceLimitTest(unittest.TestCase):
-    def test_applies_every_reprice_by_default(self):
+    def test_holds_back_a_large_change_by_default(self):
+        # A Morphling listed at $121.99 was about to go to $10,015.99, off one
+        # listing at $9,105.44 for a card whose market price was $99.72.
+        product = make_product(marketplace_price='121.99')
+        output = captured_output(product.reprice, Price('10015.99'))
+        self.assertEqual(product.marketplace_price, Price('121.99'))
+        self.assertIn('over the 50% limit', output)
+
+    def test_applies_every_reprice_without_a_limit(self):
         product = make_product(marketplace_price='10.00')
-        captured_output(product.reprice, Price('100.00'))
+        captured_output(product.reprice, Price('100.00'), max_change=None)
         self.assertEqual(product.marketplace_price, Price('100.00'))
 
     def test_holds_back_a_change_over_the_limit(self):
